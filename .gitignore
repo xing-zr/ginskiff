@@ -1,0 +1,26 @@
+# 本地配置，里面有数据库和 Redis 密码
+config.yaml
+
+# 运行时日志
+/runtime/
+
+# 编译产物
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/bin/
+/dist/
+
+# Go
+/vendor/
+
+# 编辑器和系统文件
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

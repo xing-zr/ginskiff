@@ -1,0 +1,34 @@
+app_debug: true
+http_port: 9801
+path:
+  root_path: D:\workspace\go_code\src\github.com\xing-zr\go-api
+db:
+  db_driver: MySQL # PostgreSQL
+  host: 127.0.0.1:3306
+  name: base_gin
+  username: root
+  password: hengda
+  prefix: guc_
+  max_open_conns: 200
+  max_idle_conns: 10
+  conn_max_lifetime: 1h
+redis:
+  host: 127.0.0.1:6379
+  password: hengda
+  default_db: 0
+  pool_size: 20
+  min_idle_conns: 5
+  max_retries: 3
+#  sentinel_service: mymaster
+#  sentinel_addrs:
+#    - 192.168.10.158:26379
+#    - 192.168.10.159:26379
+#    - 192.168.10.160:26379
+logger:
+  filename: logs/logs.log
+  log_type: daily
+  log_level: debug
+  max_size: 100
+  max_backup: 30
+  max_age: 7
+  compress: false
