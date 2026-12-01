@@ -7,16 +7,16 @@ import (
 
 type Seeds struct{}
 
-func SeedSingle(seederName string) {
+func SeedSingle(seederName string) error {
 	// 获取 seeds 包的反射值
 	pkg := reflect.ValueOf(Seeds{})
 	methodValue := pkg.MethodByName(seederName)
 	if !methodValue.IsValid() {
-		fmt.Printf("method %s not found\n", seederName)
-		return
+		return fmt.Errorf("seeder %s not found", seederName)
 	}
 	// 调用方法
 	methodValue.Call(nil)
+	return nil
 }
 
 func SeedAll() {

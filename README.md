@@ -17,11 +17,12 @@ cp config_example.yaml config.yaml
 
 ```bash
 go run .
-go run . -migrate
-go run . -seeder
+go run . migrate
+go run . seed all
+go run . seed Users
 ```
 
-默认端口 `9801`。`-seeder` 会询问填充名称，输入 `all` 执行全部。
+默认端口 `9801`。`seed` 的参数是填充方法名，`all` 执行全部。
 
 `config.yaml` 不提交。配置项见 `config_example.yaml`。
 
@@ -29,6 +30,7 @@ go run . -seeder
 
 ```text
 app/            控制器、模型、中间件、路由
+command/        命令行入口
 config/         配置加载
 database/       迁移和填充
 internal/db     数据库
