@@ -53,8 +53,11 @@ func (h *Server) Run() {
 
 	// 初始化HTTP服务
 	srv := &http.Server{
-		Addr:    ":" + config.Conf.HttpPort,
-		Handler: engine,
+		Addr:         ":" + config.Conf.HttpPort,
+		Handler:      engine,
+		ReadTimeout:  config.Conf.HTTPReadTimeout,
+		WriteTimeout: config.Conf.HTTPWriteTimeout,
+		IdleTimeout:  config.Conf.HTTPIdleTimeout,
 	}
 
 	go func() {

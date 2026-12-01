@@ -30,6 +30,10 @@ type DB struct {
 	MaxOpenConns    int           `mapstructure:"max_open_conns"`
 	MaxIdleConns    int           `mapstructure:"max_idle_conns"`
 	ConnMaxLifetime time.Duration `mapstructure:"conn_max_lifetime"`
+	ConnectTimeout  time.Duration `mapstructure:"connect_timeout"`
+	ReadTimeout     time.Duration `mapstructure:"read_timeout"`
+	WriteTimeout    time.Duration `mapstructure:"write_timeout"`
+	SlowThreshold   time.Duration `mapstructure:"slow_threshold"`
 }
 
 // Redis Redis配置
@@ -56,12 +60,15 @@ type Logger struct {
 
 // Config 配置聚合
 type Config struct {
-	AppDebug bool   `mapstructure:"app_debug"`
-	HttpPort string `mapstructure:"http_port"`
-	Path     Path   `mapstructure:"path"`
-	DB       DB     `mapstructure:"db"`
-	Redis    Redis  `mapstructure:"redis"`
-	Logger   Logger `mapstructure:"logger"`
+	AppDebug         bool          `mapstructure:"app_debug"`
+	HttpPort         string        `mapstructure:"http_port"`
+	HTTPReadTimeout  time.Duration `mapstructure:"http_read_timeout"`
+	HTTPWriteTimeout time.Duration `mapstructure:"http_write_timeout"`
+	HTTPIdleTimeout  time.Duration `mapstructure:"http_idle_timeout"`
+	Path             Path          `mapstructure:"path"`
+	DB               DB            `mapstructure:"db"`
+	Redis            Redis         `mapstructure:"redis"`
+	Logger           Logger        `mapstructure:"logger"`
 }
 
 var Conf Config
@@ -119,6 +126,27 @@ func applyDefaults() {
 	}
 	if Conf.DB.ConnMaxLifetime == 0 {
 		Conf.DB.ConnMaxLifetime = time.Hour
+	}
+	if Conf.DB.ConnectTimeout == 0 {
+		Conf.DB.ConnectTimeout = 3 * time.Second
+	}
+	if Conf.DB.ReadTimeout == 0 {
+		Conf.DB.ReadTimeout = 5 * time.Second
+	}
+	if Conf.DB.WriteTimeout == 0 {
+		Conf.DB.WriteTimeout = 5 * time.Second
+	}
+	if Conf.DB.SlowThreshold == 0 {
+		Conf.DB.SlowThreshold = 200 * time.Millisecond
+	}
+	if Conf.HTTPReadTimeout == 0 {
+		Conf.HTTPReadTimeout = 10 * time.Second
+	}
+	if Conf.HTTPWriteTimeout == 0 {
+		Conf.HTTPWriteTimeout = 30 * time.Second
+	}
+	if Conf.HTTPIdleTimeout == 0 {
+		Conf.HTTPIdleTimeout = 60 * time.Second
 	}
 	if Conf.Redis.PoolSize == 0 {
 		Conf.Redis.PoolSize = 20

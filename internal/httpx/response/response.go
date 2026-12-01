@@ -1,6 +1,7 @@
 package response
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -9,11 +10,34 @@ import (
 	"go.uber.org/zap"
 )
 
+// 业务码五位：第 1 位 1 表示系统错误、2 表示业务错误，中间两位是模块，末两位是具体错误。
+// 新增码用 MustRegister 登记，重复的码会在启动时 panic。
 const (
 	CodeOK          = 0
 	CodeServerError = 10101
 	CodeParamError  = 10103
 )
+
+type codeSpec struct {
+	httpStatus int
+	message    string
+}
+
+var codes = map[int]codeSpec{}
+
+// MustRegister 登记业务码，以及它对应的 HTTP 状态码和文案。
+func MustRegister(code, httpStatus int, message string) {
+	if _, ok := codes[code]; ok {
+		panic(fmt.Sprintf("业务码 %d 已登记", code))
+	}
+	codes[code] = codeSpec{httpStatus: httpStatus, message: message}
+}
+
+func init() {
+	MustRegister(CodeOK, http.StatusOK, "ok")
+	MustRegister(CodeServerError, http.StatusInternalServerError, "服务器内部错误，请稍后再试")
+	MustRegister(CodeParamError, http.StatusBadRequest, "参数错误")
+}
 
 // Result 统一接口返回。
 type Result struct {
@@ -53,16 +77,19 @@ func (e *Error) Error() string {
 
 // Text 返回业务码对应的描述。
 func Text(code int) string {
-	switch code {
-	case CodeOK:
-		return "ok"
-	case CodeServerError:
-		return "服务器内部错误，请稍后再试"
-	case CodeParamError:
-		return "参数错误"
-	default:
-		return "未知错误"
+	if spec, ok := codes[code]; ok {
+		return spec.message
 	}
+	return "未知错误"
+}
+
+// FromCode 按已登记的业务码构造错误，HTTP 状态码和文案来自登记表。
+func FromCode(code int) *Error {
+	spec, ok := codes[code]
+	if !ok {
+		return NewError(http.StatusInternalServerError, code, "未知错误")
+	}
+	return NewError(spec.httpStatus, code, spec.message)
 }
 
 // OK 返回成功结果。

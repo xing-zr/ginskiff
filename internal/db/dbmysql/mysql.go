@@ -2,9 +2,10 @@ package dbmysql
 
 import (
 	"fmt"
-	"github.com/xing-zr/ginskiff/internal/db/dbconfig"
 	"log"
+	"time"
 
+	"github.com/xing-zr/ginskiff/internal/db/dbconfig"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )
@@ -22,9 +23,10 @@ func CommonConnect(dbDsn string, dbPrefix string) *gorm.DB {
 	return db
 }
 
-// Dsn 取得数据库DSN
-func Dsn(dbUsername string, dbPassword string, dbHost string, dbName string) string {
-	return fmt.Sprintf("%s:%s@tcp(%s)/%s?charset=utf8mb4&parseTime=True&loc=Local", dbUsername, dbPassword, dbHost, dbName)
+// Dsn 取得数据库DSN。timeout、readTimeout、writeTimeout 使用 time.Duration 的字符串，驱动按这个格式解析。
+func Dsn(dbUsername, dbPassword, dbHost, dbName string, connectTimeout, readTimeout, writeTimeout time.Duration) string {
+	return fmt.Sprintf("%s:%s@tcp(%s)/%s?charset=utf8mb4&parseTime=True&loc=Local&timeout=%s&readTimeout=%s&writeTimeout=%s",
+		dbUsername, dbPassword, dbHost, dbName, connectTimeout, readTimeout, writeTimeout)
 }
 
 // MysqlNew 返回mysql连接

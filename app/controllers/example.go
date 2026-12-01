@@ -1,8 +1,6 @@
 package controllers
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 	"github.com/xing-zr/ginskiff/app/models"
 	"github.com/xing-zr/ginskiff/internal/db"
@@ -32,7 +30,7 @@ type echoQuery struct {
 func (e *Example) Echo(c *gin.Context) {
 	var query echoQuery
 	if err := c.ShouldBindQuery(&query); err != nil {
-		response.Abort(c, response.NewError(http.StatusBadRequest, response.CodeParamError, response.Text(response.CodeParamError)).WithError(err))
+		response.Abort(c, response.FromCode(response.CodeParamError).WithError(err))
 		return
 	}
 	response.OK(c, map[string]any{
@@ -44,20 +42,20 @@ func (e *Example) Echo(c *gin.Context) {
 func (e *Example) Users(c *gin.Context) {
 	var query pagination.Query
 	if err := c.ShouldBindQuery(&query); err != nil {
-		response.Abort(c, response.NewError(http.StatusBadRequest, response.CodeParamError, response.Text(response.CodeParamError)).WithError(err))
+		response.Abort(c, response.FromCode(response.CodeParamError).WithError(err))
 		return
 	}
 	page, pageSize := query.PageAndSize()
 
 	var total int64
 	if err := db.With(c).Model(&models.Users{}).Count(&total).Error; err != nil {
-		response.Abort(c, response.NewError(http.StatusInternalServerError, response.CodeServerError, response.Text(response.CodeServerError)).WithError(err))
+		response.Abort(c, response.FromCode(response.CodeServerError).WithError(err))
 		return
 	}
 
 	var list []models.Users
 	if err := db.With(c).Scopes(pagination.Scope(page, pageSize)).Find(&list).Error; err != nil {
-		response.Abort(c, response.NewError(http.StatusInternalServerError, response.CodeServerError, response.Text(response.CodeServerError)).WithError(err))
+		response.Abort(c, response.FromCode(response.CodeServerError).WithError(err))
 		return
 	}
 	response.OK(c, pagination.New(list, total, page, pageSize))

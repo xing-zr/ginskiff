@@ -6,6 +6,7 @@ import (
 	"log"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-sql-driver/mysql"
@@ -28,14 +29,29 @@ func With(c *gin.Context) *gorm.DB {
 }
 
 func Init() {
-	switch strings.ToLower(config.Conf.DB.DBDriver) {
+	d := config.Conf.DB
+	switch strings.ToLower(d.DBDriver) {
 	case "mysql":
-		DB = dbmysql.CommonConnect(dbmysql.Dsn(config.Conf.DB.Username, config.Conf.DB.Password, config.Conf.DB.Host, config.Conf.DB.Name), config.Conf.DB.Prefix)
+		DB = dbmysql.CommonConnect(dbmysql.Dsn(d.Username, d.Password, d.Host, d.Name, d.ConnectTimeout, d.ReadTimeout, d.WriteTimeout), d.Prefix)
 	case "postgresql":
-		DB = dbpostgres.CommonConnect(dbpostgres.Dsn(config.Conf.DB.Username, config.Conf.DB.Password, config.Conf.DB.Host, config.Conf.DB.Name), config.Conf.DB.Prefix)
+		DB = dbpostgres.CommonConnect(dbpostgres.Dsn(d.Username, d.Password, d.Host, d.Name, d.ConnectTimeout, d.ReadTimeout, d.WriteTimeout), d.Prefix)
 	default:
 		log.Fatalf("[fatal] %s\n", "db_driver is not supported")
 	}
+	if err := ping(d.ConnectTimeout); err != nil {
+		log.Fatalf("[fatal] database ping: %s\n", err)
+	}
+}
+
+// ping 启动时确认数据库可达，连不上就退出。
+func ping(timeout time.Duration) error {
+	sqlDB, err := DB.DB()
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	return sqlDB.PingContext(ctx)
 }
 
 // Close 关闭数据库连接池。

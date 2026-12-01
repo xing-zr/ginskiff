@@ -2,12 +2,12 @@ package dbpostgres
 
 import (
 	"fmt"
-	"github.com/xing-zr/ginskiff/internal/db/dbconfig"
 	"log"
 	"strings"
+	"time"
 
+	"github.com/xing-zr/ginskiff/internal/db/dbconfig"
 	"gorm.io/driver/postgres"
-
 	"gorm.io/gorm"
 )
 
@@ -24,10 +24,24 @@ func CommonConnect(dbDsn string, dbPrefix string) *gorm.DB {
 	return db
 }
 
-// Dsn 取得数据库DSN
-func Dsn(dbUsername string, dbPassword string, dbHost string, dbName string) string {
+// Dsn 取得数据库DSN。
+// connect_timeout 只能是整数秒。statement_timeout 单位是毫秒，同时限制读写语句；驱动没有单独的写超时。
+func Dsn(dbUsername, dbPassword, dbHost, dbName string, connectTimeout, readTimeout, writeTimeout time.Duration) string {
 	hostInfo := strings.Split(dbHost, ":")
-	return fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Shanghai", hostInfo[0], dbUsername, dbPassword, dbName, hostInfo[1])
+	connectSec := int64((connectTimeout + time.Second - 1) / time.Second)
+	if connectSec < 1 {
+		connectSec = 1
+	}
+	statement := readTimeout
+	if writeTimeout > statement {
+		statement = writeTimeout
+	}
+	statementMS := statement.Milliseconds()
+	if statementMS < 1 {
+		statementMS = 1
+	}
+	return fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Shanghai connect_timeout=%d statement_timeout=%d",
+		hostInfo[0], dbUsername, dbPassword, dbName, hostInfo[1], connectSec, statementMS)
 }
 
 // postgresqlNew 返回postgresql连接

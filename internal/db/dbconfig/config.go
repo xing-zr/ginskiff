@@ -41,9 +41,6 @@ func GormConfig(dbPrefix string) *gorm.Config {
 
 /*** 日志处理 ***/
 
-// SlowThreshold 慢日志配置
-const SlowThreshold = time.Second * 2
-
 type dblogger struct {
 	LogLevel logger.LogLevel
 }
@@ -105,7 +102,7 @@ func (l dblogger) Trace(ctx context.Context, begin time.Time, fc func() (string,
 			zap.Int64("rows", rows),
 			zap.String("sql", sql),
 		)
-	case elapsed > SlowThreshold && l.LogLevel >= logger.Warn:
+	case elapsed > config.Conf.DB.SlowThreshold && l.LogLevel >= logger.Warn:
 		sql, rows := fc()
 		l.zapLogger().Warn("sql_slow",
 			zap.String("trace_id", trace.ID(ctx)),

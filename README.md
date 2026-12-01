@@ -47,11 +47,7 @@ internal/httpx  返回结构和分页
 ```go
 response.OK(c, user)
 
-response.Abort(c, response.NewError(
-    http.StatusBadRequest,
-    response.CodeParamError,
-    response.Text(response.CodeParamError),
-).WithError(err))
+response.Abort(c, response.FromCode(response.CodeParamError).WithError(err))
 
 db.With(c).Where("id = ?", id).First(&user)
 ```

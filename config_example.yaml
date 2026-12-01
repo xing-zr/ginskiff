@@ -1,5 +1,8 @@
 app_debug: true
 http_port: 9801
+http_read_timeout: 10s
+http_write_timeout: 30s
+http_idle_timeout: 60s
 path:
   root_path: D:\workspace\go_code\src\github.com\xing-zr\go-api
 db:
@@ -12,6 +15,10 @@ db:
   max_open_conns: 200
   max_idle_conns: 10
   conn_max_lifetime: 1h
+  connect_timeout: 3s
+  read_timeout: 5s
+  write_timeout: 5s
+  slow_threshold: 200ms
 redis:
   host: 127.0.0.1:6379
   password: hengda
